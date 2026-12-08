@@ -1,0 +1,36 @@
+<!-- ... existing code ... -->
+    // Die 5 Teilnehmer mit eindeutigen Farben, Standard-Spitznamen & GitHub-kompatiblen Bildpfaden
+    const PARTICIPANTS = [
+      { id: 'christopher', name: 'Christopher', initials: 'CH', defaultNick: 'Der Salat-Shredder', fileHint: 'christopher.jpg', legacyHint: 'Christopher (1).jpg', color: '#10b981', bgClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+      { id: 'michael',     name: 'Michael',     initials: 'MI', defaultNick: 'Cardio-Kaiser',      fileHint: 'michael.jpg',     legacyHint: 'Michi (1).jpg',       color: '#38bdf8', bgClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+      { id: 'rudi',        name: 'Rudi',        initials: 'RU', defaultNick: 'Rudi Rakete',        fileHint: 'rudi.jpg',        legacyHint: 'Rudie (1).jpg',       color: '#f59e0b', bgClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      { id: 'till',        name: 'Till',        initials: 'TI', defaultNick: 'Sixpack-Sniper',     fileHint: 'till.jpg',        legacyHint: 'Till (1).jpg',        color: '#a855f7', bgClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+      { id: 'tom',         name: 'Tom',         initials: 'TO', defaultNick: 'Waagen-Flüsterer',   fileHint: 'tom.jpg',         legacyHint: 'Tom (1).jpg',         color: '#f43f5e', bgClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+    ];
+// ... existing code ... -->
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between transition hover:border-slate-400 dark:border-slate-800 dark:bg-slate-950/70 dark:hover:border-slate-700">
+            <div>
+              <!-- Echtes Profilbild (aus GitHub-Repository oder direkt hochgeladenes Foto) -->
+              <div class="flex flex-col items-center text-center mb-4">
+                <label class="group relative mb-3 h-20 w-20 rounded-2xl border-2 border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center overflow-hidden cursor-pointer shadow-md transition hover:border-emerald-500" title="Klicken, um ${p.fileHint} auszuwählen">
+                  ${avatarUrl
+                    ? `<img src="${avatarUrl}" alt="${p.name}" class="h-full w-full object-cover" />`
+                    : `<div class="relative flex h-full w-full items-center justify-center text-xl font-extrabold text-slate-600 dark:text-slate-300">
+                         <span>${p.initials}</span>
+                         <img src="./${p.fileHint}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover"
+                           onerror="if(!this.dataset.triedLegacy){this.dataset.triedLegacy='1';this.src='./${encodeURIComponent(p.legacyHint)}';}else{this.style.display='none';}" />
+                       </div>`
+                  }
+                  <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold">
+                    <i class="fa-solid fa-camera mr-1"></i> Foto
+                  </div>
+                  <input type="file" accept="image/*" data-avatar-player="${p.id}" class="hidden" />
+                </label>
+<!-- ... existing code ... -->
+      // Schnell-Buttons für Echtstart & Testcases
+      document.getElementById('btnCleanStart')?.addEventListener('click', loadCleanStart);
+      document.getElementById('btnTestcase1')?.addEventListener('click', loadTestcase1);
+      document.getElementById('btnTestcase2')?.addEventListener('click', loadTestcase2);
+      document.getElementById('btnTestcase3')?.addEventListener('click', loadTestcase3);
+// ... existing code ... -->
