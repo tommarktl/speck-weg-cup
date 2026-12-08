@@ -1,4 +1,430 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speck-Weg-Cup · 22-Wochen Abnehm-Challenge</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500/30 transition-colors duration-200">
+
+  <!-- Kopfbereich / Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 dark:border-slate-800 dark:bg-slate-950/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div class="flex items-center gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-trophy text-xl"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Speck-Weg-Cup</h1>
+            <span class="rounded-full border border-emerald-600/30 bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300">
+              v1.0.0-beta · 22 Wochen
+            </span>
+          </div>
+          <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+            Fairer Gewichts-Faktor · 500 € Risiko-Deckel · 50 €/kg Prämie
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+
+    <!-- Top KPI-Übersicht -->
+    <section class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div class="rounded-2xl border border-amber-500/30 bg-white p-6 shadow-sm dark:bg-slate-900/90">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">🏮 Straf-Pot (3-Wo.-Checks)</span>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            <i class="fa-solid fa-piggy-bank text-base"></i>
+          </span>
+        </div>
+        <div id="kpiPotTotal" class="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">0 €</div>
+        <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">25 € Nicht-Wiegen · 50 € Letzter Platz (Soll-Linie)</p>
+      </div>
+
+      <div class="rounded-2xl border border-emerald-500/30 bg-white p-6 shadow-sm dark:bg-slate-900/90">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">💸 Direkt-Prämien (50 €/kg)</span>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <i class="fa-solid fa-hand-holding-dollar text-base"></i>
+          </span>
+        </div>
+        <div id="kpiPrizePool" class="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">0 €</div>
+        <p id="kpiPrizeSubtitle" class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">Ausgleichszahlungen an Spieler unter Ziel</p>
+      </div>
+
+      <div class="rounded-2xl border border-sky-500/30 bg-white p-6 shadow-sm dark:bg-slate-900/90">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300">🏆 Gesamtvolumen im Cup</span>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400">
+            <i class="fa-solid fa-coins text-base"></i>
+          </span>
+        </div>
+        <div id="kpiTotalVolume" class="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">0 €</div>
+        <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">Straf-Pot + Direkt-Prämien zusammen</p>
+      </div>
+    </section>
+
+    <!-- Sektion 1: Spielregeln, Starttermin & Einfrieren -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 sm:p-7">
+      <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">1. Wettkampf-Parameter &amp; Starttermin</h2>
+            <span id="freezeStatusBadge" class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <i class="fa-solid fa-lock-open"></i> Setup-Modus
+            </span>
+          </div>
+          <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+            Offizieller Start: <strong id="startDateDisplay" class="text-slate-900 dark:text-slate-200">15.12.2026</strong> · Finale nach 22 Wochen am <strong id="endDateDisplay" class="text-emerald-700 dark:text-emerald-300">18.05.2027</strong>
+          </p>
+        </div>
+
+        <button id="toggleFreezeBtn" type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg transition hover:bg-amber-400 cursor-pointer">
+          <i class="fa-solid fa-unlock"></i> Sperre aufheben
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
+        <div>
+          <label for="startDateInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Offizieller Starttermin</label>
+          <input id="startDateInput" type="date" value="2026-12-15"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+
+        <div>
+          <label for="targetPctInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Abnehmziel (%)</label>
+          <input id="targetPctInput" type="number" step="0.5" min="1" max="40" value="12.5"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+
+        <div>
+          <label for="maxStakeInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Max.-Risiko (€)</label>
+          <input id="maxStakeInput" type="number" step="50" min="50" max="5000" value="500"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+
+        <div>
+          <label for="bonusRateInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Prämie (€/kg·Spieler)</label>
+          <input id="bonusRateInput" type="number" step="5" min="5" max="500" value="50"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+
+        <div>
+          <label for="penaltyRateInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Strafe Nicht-Wiegen (€)</label>
+          <input id="penaltyRateInput" type="number" step="5" min="0" max="250" value="25"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+
+        <div>
+          <label for="lanternPenaltyInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">Extra-Strafe Letzter (€)</label>
+          <input id="lanternPenaltyInput" type="number" step="5" min="0" max="250" value="50"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+      </div>
+
+      <input id="capIncludesPenaltiesInput" type="checkbox" checked class="hidden" />
+    </section>
+
+    <!-- Sektion 2: Teilnehmer & faire Gewichtsziele -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 sm:p-7">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">2. Die 5 Teilnehmer &amp; faire Gewichtsbewertung</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Team-Durchschnitt: <strong id="avgStartWeightDisplay" class="text-slate-900 dark:text-slate-200">108,8 kg</strong> · Der faire kg-Faktor gleicht unterschiedliche Startgewichte aus, sodass 1 % Abnahme für jeden gleich viel wert ist.
+        </p>
+      </div>
+
+      <div id="participantCards" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5"></div>
+    </section>
+
+    <!-- Sektion 3: Abrechnung, Kostentabelle, Direktzahlungen & Straf-Pot -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 sm:p-7">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">3. Live-Abrechnung &amp; Kostenvorschlag</h2>
+        <p id="settlementRuleSummary" class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Erreichen <strong class="text-emerald-700 dark:text-emerald-300">alle 5 Spieler</strong> ihr Ziel (≤ 0,0 kg Delta), wird <strong class="text-slate-900 dark:text-white">0 €</strong> ausgezahlt. Kommt mindestens einer unter sein Ziel, werden <strong class="text-slate-900 dark:text-white">50 € je fairem Kilo</strong> pro Mitspieler fällig (gedeckelt bei 500 €).
+        </p>
+      </div>
+
+      <!-- Hinweisbanner wenn alle im Ziel -->
+      <div id="allGoalBanner" class="mb-5 hidden rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3.5 text-sm font-medium text-emerald-900 dark:text-emerald-200">
+        <i class="fa-solid fa-party-horn mr-2"></i>
+        <strong>Alle 5 Teilnehmer haben ihr Ziel erreicht!</strong> Gemäß Regelwerk wird keine Prämie untereinander ausgezahlt (0 €).
+      </div>
+
+      <!-- Hinweisbanner wenn Live-Trend aktiv extrapoliert wird (vor Finale Wo. 22) -->
+      <div id="trendModeBanner" class="mb-5 hidden rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-3.5 text-sm font-medium text-sky-950 dark:text-sky-200">
+        <i class="fa-solid fa-chart-line mr-2 text-sky-600 dark:text-sky-400"></i>
+        <strong>Live-Trend-Modus (Extrapolation bis Woche 22):</strong> Da das Finale in Woche 22 noch offen ist, werden die Direkt-Prämien &amp; Salden anhand des aktuellen Abnehmtempos hochgerechnet.
+      </div>
+
+      <!-- Haupt-Kostentabelle (Spalte 1: Name, Spalte 2: Zu zahlen / Gewinn) -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full min-w-[820px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-100 text-xs font-bold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+              <th class="px-4 py-3.5">Teilnehmer</th>
+              <th class="px-4 py-3.5">Gesamt-Saldo</th>
+              <th class="px-4 py-3.5">Start</th>
+              <th id="thTargetWeight" class="px-4 py-3.5">Ziel (−12,5 %)</th>
+              <th id="thCurrentWeight" class="px-4 py-3.5">Aktuell</th>
+              <th class="px-4 py-3.5">Delta zum Ziel</th>
+              <th class="px-4 py-3.5">Fair-Faktor</th>
+              <th class="px-4 py-3.5">Prämien-Saldo</th>
+              <th class="px-4 py-3.5">Straf-Pot</th>
+            </tr>
+          </thead>
+          <tbody id="settlementTableBody" class="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900/40"></tbody>
+        </table>
+      </div>
+
+      <!-- Direktzahlungen & Straf-Pot Details nebeneinander -->
+      <div class="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950/50">
+          <h3 class="mb-3.5 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">
+            <i class="fa-solid fa-money-bill-transfer text-emerald-600 dark:text-emerald-400"></i>
+            <span>Wer zahlt wem wie viel? (Direkt-Prämien)</span>
+          </h3>
+          <div id="transferList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950/50">
+          <h3 class="mb-3.5 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">
+            <i class="fa-solid fa-fire-flame-curved text-amber-600 dark:text-amber-400"></i>
+            <span>Straf-Pot Chronik (3-Wochen-Runden)</span>
+          </h3>
+          <div id="potBreakdownList" class="max-h-64 space-y-2.5 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Überschlagsrechnung (Trend Woche 22) -->
+      <div class="mt-7 rounded-xl border border-sky-500/30 bg-sky-50/70 p-5 dark:bg-sky-950/20">
+        <div class="mb-3.5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <h3 id="trendSectionTitle" class="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-sky-800 dark:text-sky-300">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>500-€-Überschlagsrechnung: Trend-Hochrechnung bis Woche 22</span>
+          </h3>
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Berechnet aus dem bisherigen wöchentlichen Abnehmtempo</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+          <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-white text-xs font-bold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                <th class="px-4 py-3">Teilnehmer</th>
+                <th class="px-4 py-3">Trend-Saldo (Wo. 22)</th>
+                <th class="px-4 py-3">Prognose-Gewicht</th>
+                <th class="px-4 py-3">Trend-Delta</th>
+                <th class="px-4 py-3">Trend-Prämie</th>
+                <th class="px-4 py-3">Bisherige Strafen</th>
+              </tr>
+            </thead>
+            <tbody id="trendTableBody" class="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900/40"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sektion 4: Alle 4 Fortschrittsdiagramme untereinander -->
+    <section class="space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">4. Fortschrittsdiagramme (alle Kurven im Überblick)</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Alle vier Auswertungen direkt untereinander zum Scrollen – inklusive gestrichelter Soll-Linie.</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+        <h3 class="mb-4 text-base font-bold text-slate-900 dark:text-slate-100">A) Prozentuale Gewichtsabnahme (%) vs. Soll-Linie</h3>
+        <div class="relative h-80 w-full">
+          <canvas id="chartPct"></canvas>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+        <h3 class="mb-4 text-base font-bold text-slate-900 dark:text-slate-100">B) Faire, gewichtsnormierte Abnahme (kg × Fair-Faktor)</h3>
+        <div class="relative h-80 w-full">
+          <canvas id="chartFairKg"></canvas>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+        <h3 class="mb-4 text-base font-bold text-slate-900 dark:text-slate-100">C) Reale Gewichtsabnahme in Kilogramm (kg)</h3>
+        <div class="relative h-80 w-full">
+          <canvas id="chartRealKg"></canvas>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+        <h3 class="mb-4 text-base font-bold text-slate-900 dark:text-slate-100">D) Absoluter Gewichtsverlauf auf der Waage (kg)</h3>
+        <div class="relative h-80 w-full">
+          <canvas id="chartWeight"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sektion 5: Wiege-Logbuch (alle 3 Wochen + Finale) -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 sm:p-7">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">5. Wiege-Logbuch (3-Wochen-Checks &amp; Finale)</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Tragt hier euer aktuelles Gewicht ein. Bei gesetztem Haken <strong class="text-rose-600 dark:text-rose-300">„n.gew.“</strong> wandern automatisch 25 € in den Straf-Pot.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full min-w-[980px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-100 text-xs font-bold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+              <th class="px-4 py-3.5">Meilenstein</th>
+              <th class="px-4 py-3.5">Stichtag</th>
+              <th class="px-4 py-3.5">Soll-Verlust</th>
+              <th class="px-3 py-3.5 text-emerald-700 dark:text-emerald-300">Christopher</th>
+              <th class="px-3 py-3.5 text-sky-700 dark:text-sky-300">Michael</th>
+              <th class="px-3 py-3.5 text-amber-700 dark:text-amber-300">Rudi</th>
+              <th class="px-3 py-3.5 text-purple-700 dark:text-purple-300">Till</th>
+              <th class="px-3 py-3.5 text-rose-700 dark:text-rose-300">Tom</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900/40"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Aktions- & Testleiste am Seitenende -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnToggleTheme" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          title="Zwischen Hell- und Dunkelmodus wechseln">
+          <i id="themeIcon" class="fa-solid fa-sun text-amber-500"></i>
+          <span id="themeLabel">Hell-Modus</span>
+        </button>
+
+        <button id="btnCleanStart" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-emerald-600/40 bg-emerald-500/15 px-3.5 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-300 cursor-pointer"
+          title="Leeres Logbuch für den echten Start am 15.12.2026 laden">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Echtstart (Leer)</span>
+        </button>
+
+        <button id="btnTestcase1" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-sky-600/30 bg-sky-500/15 px-3.5 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/25 dark:border-sky-500/30 dark:text-sky-300 cursor-pointer">
+          <i class="fa-solid fa-flask"></i>
+          <span>Testcase 1 (Wo. 22)</span>
+        </button>
+
+        <button id="btnTestcase2" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-purple-600/30 bg-purple-500/15 px-3.5 py-2 text-sm font-semibold text-purple-700 transition hover:bg-purple-500/25 dark:border-purple-500/30 dark:text-purple-300 cursor-pointer">
+          <i class="fa-solid fa-hourglass-half"></i>
+          <span>Testcase 2 (Wo. 10)</span>
+        </button>
+
+        <button id="btnTestcase3" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-amber-600/30 bg-amber-500/15 px-3.5 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-500/25 dark:border-amber-500/30 dark:text-amber-300 cursor-pointer">
+          <i class="fa-solid fa-fire"></i>
+          <span>Testcase 3 (Wo. 16)</span>
+        </button>
+
+        <button id="btnShareLink" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+          title="Aktuellen Stand als teilbaren Link in die Zwischenablage kopieren">
+          <i class="fa-solid fa-share-nodes"></i>
+          <span>Stand teilen</span>
+        </button>
+
+        <button id="btnExportJson" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">
+          <i class="fa-solid fa-download"></i>
+          <span>Export</span>
+        </button>
+
+        <label class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">
+          <i class="fa-solid fa-upload"></i>
+          <span>Import</span>
+          <input id="importFileInput" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <button id="btnResetAll" type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-rose-600/30 bg-rose-500/10 px-3.5 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-500/20 dark:border-rose-500/30 dark:text-rose-300 cursor-pointer">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="footerSummary" class="mx-auto max-w-7xl px-4 py-8 text-center text-sm text-slate-500 sm:px-6 lg:px-8">
+    Speck-Weg-Cup · v1.0.0-beta · 22-Wochen-Challenge (15.12.2026 – 18.05.2027) · Alle Änderungen werden lokal im Browser gespeichert.
+  </footer>
+
+  <!-- Toast Benachrichtigung (statt alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-slate-300 bg-white/95 px-4 py-3.5 text-sm font-medium text-slate-900 shadow-2xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100">
+    <div class="flex items-center gap-2.5">
+      <i id="toastIcon" class="fa-solid fa-circle-info text-sky-500"></i>
+      <span id="toastText">Info</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURATION & DATENMODELL
+    // =========================================================================
+    const STORAGE_KEY = 'abnehm_challenge_22w_beta_v1';
+    const THEME_STORAGE_KEY = 'abnehm_challenge_theme_v1';
+    const MILESTONE_WEEKS = [3, 6, 9, 12, 15, 18, 21, 22];
+    const ALL_TIMELINE_WEEKS = [0, 3, 6, 9, 12, 15, 18, 21, 22];
+    const chartInstances = {};
+
     // Die 5 Teilnehmer mit eindeutigen Farben, Standard-Spitznamen & GitHub-kompatiblen Bildpfaden
     const PARTICIPANTS = [
       { id: 'christopher', name: 'Christopher', initials: 'CH', defaultNick: 'Der Salat-Shredder', fileHint: 'christopher.jpg', legacyHint: 'Christopher (1).jpg', color: '#10b981', bgClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
@@ -7,7 +433,606 @@
       { id: 'till',        name: 'Till',        initials: 'TI', defaultNick: 'Sixpack-Sniper',     fileHint: 'till.jpg',        legacyHint: 'Till (1).jpg',        color: '#a855f7', bgClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
       { id: 'tom',         name: 'Tom',         initials: 'TO', defaultNick: 'Waagen-Flüsterer',   fileHint: 'tom.jpg',         legacyHint: 'Tom (1).jpg',         color: '#f43f5e', bgClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
     ];
-// ... existing code ... -->
+
+    // Testcase 1: Vollständige 22-Wochen-Simulation (wissenschaftlich gestützte Abnehmkurve mit Plateau & Endspurt)
+    function createTestcase1Logs() {
+      return {
+        3: {
+          christopher: { weight: 112.1, missed: false },
+          michael:     { weight: 115.6, missed: false },
+          rudi:        { weight: 127.4, missed: false },
+          till:        { weight: 84.8,  missed: false },
+          tom:         { weight: 91.8,  missed: false },
+        },
+        6: {
+          christopher: { weight: 109.3, missed: false },
+          michael:     { weight: 113.4, missed: false },
+          rudi:        { weight: 125.0, missed: false },
+          till:        { weight: 82.7,  missed: false },
+          tom:         { weight: 89.8,  missed: false },
+        },
+        9: {
+          christopher: { weight: 106.9, missed: false },
+          michael:     { weight: 111.5, missed: false },
+          rudi:        { weight: 123.1, missed: false },
+          till:        { weight: 80.8,  missed: false },
+          tom:         { weight: 88.0,  missed: false },
+        },
+        12: {
+          christopher: { weight: 104.7, missed: false },
+          michael:     { weight: 109.7, missed: false },
+          rudi:        { weight: 121.3, missed: false },
+          till:        { weight: 79.1,  missed: false },
+          tom:         { weight: 86.3,  missed: false },
+        },
+        15: {
+          christopher: { weight: 102.9, missed: false },
+          michael:     { weight: 108.3, missed: false },
+          rudi:        { weight: 119.9, missed: false },
+          till:        { weight: 77.7,  missed: false },
+          tom:         { weight: 84.9,  missed: false },
+        },
+        18: {
+          christopher: { weight: 102.4, missed: false },
+          michael:     { weight: 108.0, missed: false },
+          rudi:        { weight: 119.6, missed: false },
+          till:        { weight: 76.8,  missed: false },
+          tom:         { weight: 84.2,  missed: false },
+        },
+        21: {
+          christopher: { weight: 100.1, missed: false },
+          michael:     { weight: 106.2, missed: false },
+          rudi:        { weight: 118.1, missed: false },
+          till:        { weight: 75.0,  missed: false },
+          tom:         { weight: 82.6,  missed: false },
+        },
+        22: {
+          christopher: { weight: 99.3,  missed: false },
+          michael:     { weight: 105.6, missed: false },
+          rudi:        { weight: 117.5, missed: false },
+          till:        { weight: 74.4,  missed: false },
+          tom:         { weight: 82.1,  missed: false },
+        },
+      };
+    }
+
+    // Testcase 2: Stand in der 10. Woche (Wiegedaten bis Woche 9 eingetragen, Woche 12–22 noch offen)
+    function createTestcase2Logs() {
+      return {
+        3: {
+          christopher: { weight: 112.4, missed: false },
+          michael:     { weight: 115.6, missed: false },
+          rudi:        { weight: 127.1, missed: false },
+          till:        { weight: 85.1,  missed: false },
+          tom:         { weight: 92.0,  missed: false },
+        },
+        6: {
+          christopher: { weight: 109.9, missed: false },
+          michael:     { weight: 113.5, missed: false },
+          rudi:        { weight: 124.9, missed: false },
+          till:        { weight: 83.2,  missed: false },
+          tom:         { weight: 90.2,  missed: false },
+        },
+        9: {
+          christopher: { weight: 107.6, missed: false },
+          michael:     { weight: 111.7, missed: false },
+          rudi:        { weight: 123.3, missed: false },
+          till:        { weight: 81.4,  missed: false },
+          tom:         { weight: 88.5,  missed: false },
+        },
+        12: {},
+        15: {},
+        18: {},
+        21: {},
+        22: {},
+      };
+    }
+
+    // Testcase 3: Stand in der 16. Woche (3 Tiefs & ~10 % Nicht-Wieger im Straf-Pot)
+    function createTestcase3Logs() {
+      return {
+        3: {
+          christopher: { weight: 112.6, missed: false },
+          michael:     { weight: 115.8, missed: false },
+          rudi:        { weight: 127.6, missed: false },
+          till:        { weight: 85.0,  missed: false },
+          tom:         { weight: 92.1,  missed: false },
+        },
+        6: {
+          christopher: { weight: 113.2, missed: false },
+          michael:     { weight: 113.4, missed: false },
+          rudi:        { weight: 125.1, missed: false },
+          till:        { weight: 83.1,  missed: false },
+          tom:         { weight: '',    missed: true },
+        },
+        9: {
+          christopher: { weight: 109.2, missed: false },
+          michael:     { weight: 114.6, missed: false },
+          rudi:        { weight: 122.8, missed: false },
+          till:        { weight: 81.2,  missed: false },
+          tom:         { weight: 88.4,  missed: false },
+        },
+        12: {
+          christopher: { weight: 106.4, missed: false },
+          michael:     { weight: '',    missed: true },
+          rudi:        { weight: 123.5, missed: false },
+          till:        { weight: 79.5,  missed: false },
+          tom:         { weight: 86.7,  missed: false },
+        },
+        15: {
+          christopher: { weight: 104.1, missed: false },
+          michael:     { weight: 110.2, missed: false },
+          rudi:        { weight: 124.2, missed: false },
+          till:        { weight: '',    missed: true },
+          tom:         { weight: 85.1,  missed: false },
+        },
+        18: {},
+        21: {},
+        22: {},
+      };
+    }
+
+    function createEmptyLogs() {
+      return { 3: {}, 6: {}, 9: {}, 12: {}, 15: {}, 18: {}, 21: {}, 22: {} };
+    }
+
+    function createDefaultState() {
+      return {
+        settings: {
+          startDate: '2026-12-15',
+          targetPct: 12.5,
+          maxStake: 500,
+          bonusPerFairKg: 50,
+          penaltyRate: 25,
+          lanternPenaltyRate: 50,
+          capIncludesPenalties: true,
+          frozen: true,
+        },
+        startWeights: {
+          christopher: 115.0,
+          michael: 118.0,
+          rudi: 130.0,
+          till: 87.0,
+          tom: 94.0,
+        },
+        profiles: {
+          christopher: { nickname: 'Der Salat-Shredder', avatar: '' },
+          michael:     { nickname: 'Cardio-Kaiser',      avatar: '' },
+          rudi:        { nickname: 'Rudi Rakete',        avatar: '' },
+          till:        { nickname: 'Sixpack-Sniper',     avatar: '' },
+          tom:         { nickname: 'Waagen-Flüsterer',   avatar: '' },
+        },
+        logs: createEmptyLogs(),
+      };
+    }
+
+    function loadFromUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#data=')) return null;
+        const encoded = hash.slice(6);
+        const json = decodeURIComponent(escape(atob(encoded)));
+        const parsed = JSON.parse(json);
+        if (parsed && parsed.settings && parsed.startWeights) {
+          if (!parsed.logs) parsed.logs = createEmptyLogs();
+          if (!parsed.profiles) parsed.profiles = createDefaultState().profiles;
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('URL-Share-Daten konnten nicht dekodiert werden:', e);
+      }
+      return null;
+    }
+
+    function loadState() {
+      const fromUrl = loadFromUrlHash();
+      if (fromUrl) return fromUrl;
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.settings || !parsed.startWeights) return createDefaultState();
+        if (!parsed.logs) parsed.logs = createEmptyLogs();
+        if (!parsed.profiles) parsed.profiles = createDefaultState().profiles;
+        return parsed;
+      } catch (e) {
+        console.error('Fehler beim Laden des Speicherstands:', e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Fehler beim Speichern:', e);
+      }
+    }
+
+    let appState = loadState();
+
+    // =========================================================================
+    // 2. HILFSFUNKTIONEN & BERECHNUNGSLOGIK (FAIRNESS, DECKEL, NULL-REGEL)
+    // =========================================================================
+    function formatEuro(val) {
+      const rounded = Math.round(val || 0);
+      return new Intl.NumberFormat('de-DE', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(rounded);
+    }
+
+    function formatSignedEuro(val) {
+      const rounded = Math.round(val || 0);
+      if (rounded === 0) return '0 €';
+      const formatted = formatEuro(Math.abs(rounded));
+      return rounded > 0 ? `+${formatted}` : `−${formatted}`;
+    }
+
+    function formatKg(val, signed = false) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const num = new Intl.NumberFormat('de-DE', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }).format(Math.abs(val));
+      if (!signed) return `${num} kg`;
+      if (Math.abs(val) < 0.05) return `0,0 kg`;
+      return val > 0 ? `+${num} kg` : `−${num} kg`;
+    }
+
+    function addDaysToIso(isoDate, days) {
+      if (!isoDate) return null;
+      const parts = isoDate.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatDateDE(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '—';
+      return dateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function getFairnessMetrics() {
+      const weights = PARTICIPANTS.map(p => Number(appState.startWeights[p.id]) || 100);
+      const avgStartWeight = weights.reduce((a, b) => a + b, 0) / weights.length;
+      const factors = {};
+      PARTICIPANTS.forEach(p => {
+        const w = Number(appState.startWeights[p.id]) || 100;
+        factors[p.id] = avgStartWeight / w;
+      });
+      return { avgStartWeight, factors };
+    }
+
+    function getLatestEntry(participantId) {
+      const startW = Number(appState.startWeights[participantId]) || 100;
+      let latestWeight = startW;
+      let latestWeek = 0;
+
+      for (const week of MILESTONE_WEEKS) {
+        const entry = appState.logs[week]?.[participantId];
+        if (entry && !entry.missed && entry.weight !== null && entry.weight !== '' && !isNaN(Number(entry.weight))) {
+          latestWeight = Number(entry.weight);
+          latestWeek = week;
+        }
+      }
+      return { latestWeight, latestWeek };
+    }
+
+    function calculateMilestonePenalties() {
+      const missedRate = Number(appState.settings.penaltyRate) ?? 25;
+      const lanternRate = Number(appState.settings.lanternPenaltyRate) ?? 50;
+      const targetPct = Number(appState.settings.targetPct) || 12.5;
+      const checkWeeks = [3, 6, 9, 12, 15, 18, 21];
+
+      const perPlayer = {};
+      PARTICIPANTS.forEach(p => {
+        perPlayer[p.id] = { missedCount: 0, lanternCount: 0, totalPenalty: 0 };
+      });
+
+      const roundDetails = [];
+      let totalPot = 0;
+
+      for (const week of checkWeeks) {
+        const weekLog = appState.logs[week] || {};
+        const expectedProgressRatio = week / 22;
+        const expectedLossPct = targetPct * expectedProgressRatio;
+
+        let activeWeighIns = 0;
+        const missedNames = [];
+        const gaps = [];
+
+        PARTICIPANTS.forEach(p => {
+          const entry = weekLog[p.id];
+          const startW = Number(appState.startWeights[p.id]) || 100;
+
+          if (entry && entry.missed) {
+            perPlayer[p.id].missedCount += 1;
+            perPlayer[p.id].totalPenalty += missedRate;
+            totalPot += missedRate;
+            missedNames.push(p.name);
+          } else if (entry && entry.weight !== null && entry.weight !== '' && !isNaN(Number(entry.weight))) {
+            activeWeighIns += 1;
+            const currentW = Number(entry.weight);
+            const actualLossPct = ((startW - currentW) / startW) * 100;
+            const pctGap = expectedLossPct - actualLossPct;
+            gaps.push({ id: p.id, name: p.name, pctGap, actualLossPct });
+          }
+        });
+
+        let lanternWinner = null;
+        if (activeWeighIns >= 2) {
+          gaps.sort((a, b) => b.pctGap - a.pctGap);
+          if (gaps[0].pctGap > 0.01) {
+            lanternWinner = gaps[0];
+            perPlayer[lanternWinner.id].lanternCount += 1;
+            perPlayer[lanternWinner.id].totalPenalty += lanternRate;
+            totalPot += lanternRate;
+          }
+        }
+
+        roundDetails.push({
+          week,
+          expectedLossPct,
+          missedNames,
+          lanternWinner,
+        });
+      }
+
+      return { perPlayer, roundDetails, totalPot };
+    }
+
+    function computePrizeDistribution(weightMap, perPlayerPenalty, applyPenaltiesToCap) {
+      const targetPct = Number(appState.settings.targetPct) || 12.5;
+      const maxStake = Number(appState.settings.maxStake) || 500;
+      const bonusPerFairKg = Number(appState.settings.bonusPerFairKg) || 50;
+      const { factors } = getFairnessMetrics();
+
+      const rows = PARTICIPANTS.map(p => {
+        const startW = Number(appState.startWeights[p.id]) || 100;
+        const targetLossKg = startW * (targetPct / 100);
+        const targetW = startW - targetLossKg;
+        const evalW = Number(weightMap[p.id] ?? startW);
+        const deltaKg = evalW - targetW;
+        const fairFactor = factors[p.id] || 1;
+        const fairUnderKg = deltaKg < 0 ? Math.abs(deltaKg) * fairFactor : 0;
+        const fairOverKg = deltaKg > 0 ? deltaKg * fairFactor : 0;
+        const penalty = perPlayerPenalty[p.id]?.totalPenalty || 0;
+        const availableCap = applyPenaltiesToCap ? Math.max(0, maxStake - penalty) : maxStake;
+
+        return {
+          ...p,
+          startW,
+          targetLossKg,
+          targetW,
+          evalW,
+          deltaKg,
+          fairFactor,
+          fairUnderKg,
+          fairOverKg,
+          penalty,
+          availableCap,
+          grossPrizeClaim: 0,
+          netPrize: 0,
+          totalNetResult: 0,
+        };
+      });
+
+      const allReachedGoal = rows.every(r => r.deltaKg <= 0.001);
+      const winners = rows.filter(r => r.fairUnderKg > 0.001);
+
+      if (allReachedGoal || winners.length === 0) {
+        rows.forEach(r => {
+          r.netPrize = 0;
+          r.totalNetResult = -r.penalty;
+        });
+        return { rows, allReachedGoal, transfers: [], totalPrizeVolume: 0 };
+      }
+
+      const rawMatrix = {};
+      PARTICIPANTS.forEach(a => {
+        rawMatrix[a.id] = {};
+        PARTICIPANTS.forEach(b => {
+          rawMatrix[a.id][b.id] = 0;
+        });
+      });
+
+      winners.forEach(w => {
+        const claimPerOpponent = w.fairUnderKg * bonusPerFairKg;
+        PARTICIPANTS.forEach(opp => {
+          if (opp.id !== w.id) {
+            rawMatrix[opp.id][w.id] += claimPerOpponent;
+          }
+        });
+      });
+
+      const netMatrix = {};
+      PARTICIPANTS.forEach(a => {
+        netMatrix[a.id] = {};
+        PARTICIPANTS.forEach(b => {
+          netMatrix[a.id][b.id] = 0;
+        });
+      });
+
+      for (let i = 0; i < PARTICIPANTS.length; i++) {
+        for (let j = i + 1; j < PARTICIPANTS.length; j++) {
+          const a = PARTICIPANTS[i].id;
+          const b = PARTICIPANTS[j].id;
+          const diff = rawMatrix[a][b] - rawMatrix[b][a];
+          if (diff > 0) {
+            netMatrix[a][b] = diff;
+          } else if (diff < 0) {
+            netMatrix[b][a] = Math.abs(diff);
+          }
+        }
+      }
+
+      PARTICIPANTS.forEach(payer => {
+        const row = rows.find(r => r.id === payer.id);
+        const totalOut = PARTICIPANTS.reduce((sum, rec) => sum + netMatrix[payer.id][rec.id], 0);
+        if (totalOut > row.availableCap && totalOut > 0) {
+          const scale = row.availableCap / totalOut;
+          PARTICIPANTS.forEach(rec => {
+            netMatrix[payer.id][rec.id] *= scale;
+          });
+        }
+      });
+
+      const transfers = [];
+      let totalPrizeVolume = 0;
+
+      PARTICIPANTS.forEach(payer => {
+        PARTICIPANTS.forEach(rec => {
+          const amt = Math.round(netMatrix[payer.id][rec.id]);
+          if (amt >= 1) {
+            const pObj = rows.find(r => r.id === payer.id);
+            const rObj = rows.find(r => r.id === rec.id);
+            pObj.netPrize -= amt;
+            rObj.netPrize += amt;
+            totalPrizeVolume += amt;
+            transfers.push({ from: pObj, to: rObj, amount: amt });
+          }
+        });
+      });
+
+      rows.forEach(r => {
+        r.totalNetResult = r.netPrize - r.penalty;
+      });
+
+      return { rows, allReachedGoal: false, transfers, totalPrizeVolume };
+    }
+
+    function computeTrendWeights() {
+      const trendMap = {};
+      PARTICIPANTS.forEach(p => {
+        const startW = Number(appState.startWeights[p.id]) || 100;
+        const { latestWeight, latestWeek } = getLatestEntry(p.id);
+        if (latestWeek <= 0) {
+          trendMap[p.id] = startW;
+        } else {
+          const weeklyLoss = (startW - latestWeight) / latestWeek;
+          trendMap[p.id] = Math.max(45, startW - weeklyLoss * 22);
+        }
+      });
+      return trendMap;
+    }
+
+    // =========================================================================
+    // 3. UI-RENDERING & INTERAKTION
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastText');
+      if (!box || !icon || !text) return;
+
+      const styles = {
+        info: { icon: 'fa-circle-info text-sky-500', border: 'border-sky-500/40' },
+        success: { icon: 'fa-circle-check text-emerald-500', border: 'border-emerald-500/40' },
+        warn: { icon: 'fa-triangle-exclamation text-amber-500', border: 'border-amber-500/40' },
+      };
+      const s = styles[type] || styles.info;
+      box.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border ${s.border} bg-white/95 dark:bg-slate-900/95 px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur transition-all duration-300`;
+      icon.className = `fa-solid ${s.icon}`;
+      text.textContent = msg;
+      box.classList.remove('hidden');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    function renderSettings() {
+      const { settings } = appState;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+      const targetPct = Number(settings.targetPct) || 12.5;
+      const maxStake = Number(settings.maxStake) || 500;
+      const bonusRate = Number(settings.bonusPerFairKg) || 50;
+
+      setVal('startDateInput', settings.startDate || '2026-12-15');
+      setVal('targetPctInput', targetPct);
+      setVal('maxStakeInput', maxStake);
+      setVal('bonusRateInput', bonusRate);
+      setVal('penaltyRateInput', settings.penaltyRate ?? 25);
+      setVal('lanternPenaltyInput', settings.lanternPenaltyRate ?? 50);
+      setChk('capIncludesPenaltiesInput', !!settings.capIncludesPenalties);
+
+      const startD = addDaysToIso(settings.startDate, 0);
+      const endD = addDaysToIso(settings.startDate, 22 * 7);
+      setTxt('startDateDisplay', formatDateDE(startD));
+      setTxt('endDateDisplay', formatDateDE(endD));
+      setTxt('thTargetWeight', `Ziel (−${targetPct.toFixed(1).replace('.', ',')} %)`);
+
+      const trendTitleEl = document.getElementById('trendSectionTitle');
+      if (trendTitleEl) {
+        trendTitleEl.innerHTML = `<i class="fa-solid fa-chart-line"></i><span>${formatEuro(maxStake)}-Überschlagsrechnung: Trend-Hochrechnung bis Woche 22</span>`;
+      }
+
+      const ruleSummaryEl = document.getElementById('settlementRuleSummary');
+      if (ruleSummaryEl) {
+        ruleSummaryEl.innerHTML = `Erreichen <strong class="text-emerald-700 dark:text-emerald-300">alle 5 Spieler</strong> ihr Ziel (≤ 0,0 kg Delta), wird <strong class="text-slate-900 dark:text-white">0 €</strong> ausgezahlt. Kommt mindestens einer unter sein Ziel, werden <strong class="text-slate-900 dark:text-white">${formatEuro(bonusRate)} je fairem Kilo</strong> pro Mitspieler fällig (gedeckelt bei ${formatEuro(maxStake)}).`;
+      }
+
+      const footerEl = document.getElementById('footerSummary');
+      if (footerEl) {
+        footerEl.textContent = `Speck-Weg-Cup · v1.0.0-beta · 22-Wochen-Challenge (${formatDateDE(startD)} – ${formatDateDE(endD)}) · Alle Änderungen werden lokal im Browser gespeichert.`;
+      }
+
+      const badge = document.getElementById('freezeStatusBadge');
+      const btn = document.getElementById('toggleFreezeBtn');
+      const inputs = ['startDateInput', 'targetPctInput', 'maxStakeInput', 'bonusRateInput', 'penaltyRateInput', 'lanternPenaltyInput', 'capIncludesPenaltiesInput'];
+
+      inputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !!settings.frozen;
+      });
+
+      if (badge && btn) {
+        if (settings.frozen) {
+          badge.className = 'inline-flex items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-300';
+          badge.innerHTML = '<i class="fa-solid fa-lock"></i> Ziele eingefroren (Aktiv)';
+          btn.className = 'inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2.5 text-sm shadow-lg transition cursor-pointer';
+          btn.innerHTML = '<i class="fa-solid fa-unlock"></i> Sperre aufheben';
+        } else {
+          badge.className = 'inline-flex items-center gap-2 rounded-full border border-amber-600/30 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:text-amber-300';
+          badge.innerHTML = '<i class="fa-solid fa-lock-open"></i> Setup-Modus (noch editierbar)';
+          btn.className = 'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2.5 text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+          btn.innerHTML = '<i class="fa-solid fa-snowflake"></i> Starttermin bestätigen &amp; Ziele einfrieren';
+        }
+      }
+    }
+
+    function renderParticipantCards() {
+      const container = document.getElementById('participantCards');
+      if (!container) return;
+
+      const { avgStartWeight, factors } = getFairnessMetrics();
+      const targetPct = Number(appState.settings.targetPct) || 12.5;
+      const frozen = !!appState.settings.frozen;
+
+      const avgEl = document.getElementById('avgStartWeightDisplay');
+      if (avgEl) avgEl.textContent = formatKg(avgStartWeight);
+
+      container.innerHTML = PARTICIPANTS.map(p => {
+        const startW = Number(appState.startWeights[p.id]) || 100;
+        const lossKg = startW * (targetPct / 100);
+        const targetW = startW - lossKg;
+        const factor = factors[p.id] || 1;
+        const { latestWeight, latestWeek } = getLatestEntry(p.id);
+        const currentLoss = startW - latestWeight;
+        const pctAchieved = lossKg > 0 ? Math.max(0, (currentLoss / lossKg) * 100) : 0;
+        const profile = appState.profiles?.[p.id] || { nickname: p.defaultNick, avatar: '' };
+        const nickname = profile.nickname ?? p.defaultNick;
+        const avatarUrl = profile.avatar || '';
+
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between transition hover:border-slate-400 dark:border-slate-800 dark:bg-slate-950/70 dark:hover:border-slate-700">
             <div>
@@ -27,10 +1052,681 @@
                   </div>
                   <input type="file" accept="image/*" data-avatar-player="${p.id}" class="hidden" />
                 </label>
-<!-- ... existing code ... -->
-      // Schnell-Buttons für Echtstart & Testcases
+
+                <div class="flex items-center justify-center gap-2">
+                  <span class="h-3 w-3 rounded-full shrink-0" style="background:${p.color}"></span>
+                  <span class="text-base font-extrabold text-slate-900 dark:text-slate-100">${p.name}</span>
+                </div>
+
+                <!-- Editierbarer Spitzname -->
+                <input type="text"
+                  maxlength="26"
+                  placeholder="Spitzname..."
+                  data-nickname-player="${p.id}"
+                  value="${nickname.replace(/"/g, '&quot;')}"
+                  class="mt-1.5 w-full rounded-lg border border-transparent bg-slate-200/70 px-2.5 py-1 text-center text-xs font-semibold italic text-slate-700 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-slate-700 dark:focus:bg-slate-900" />
+              </div>
+
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Startgewicht (kg)</label>
+              <input type="number" step="0.1" min="40" max="250"
+                data-start-player="${p.id}"
+                value="${startW.toFixed(1)}"
+                ${frozen ? 'disabled' : ''}
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-bold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+
+              <!-- Berechnungsfaktor dezent in Grau unter dem Startgewicht -->
+              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-500">
+                Gewichts-Normierungsfaktor: <span class="font-medium">${factor.toFixed(2).replace('.', ',')}×</span>
+              </p>
+
+              <div class="mt-4 space-y-2 text-sm">
+                <div class="flex justify-between text-slate-600 dark:text-slate-400">
+                  <span>Ziel (−${targetPct.toFixed(1).replace('.', ',')} %):</span>
+                  <span class="font-bold text-emerald-700 dark:text-emerald-300">${formatKg(targetW)}</span>
+                </div>
+                <div class="flex justify-between text-slate-600 dark:text-slate-400">
+                  <span>Aktuell (Wo. ${latestWeek}):</span>
+                  <span class="font-bold text-slate-900 dark:text-slate-100">${formatKg(latestWeight)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-600 dark:text-slate-400">Zielerreichung</span>
+                <span class="${pctAchieved >= 100 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-800 dark:text-slate-200'}">${Math.round(pctAchieved)} %</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, pctAchieved)}%; background:${p.color}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById('logTableBody');
+      if (!tbody) return;
+
+      const { startDate, targetPct } = appState.settings;
+      const pct = Number(targetPct) || 12.5;
+
+      tbody.innerHTML = MILESTONE_WEEKS.map(week => {
+        const d = addDaysToIso(startDate, week * 7);
+        const isFinal = week === 22;
+        const expectedPct = (pct * (week / 22)).toFixed(1).replace('.', ',');
+
+        const cells = PARTICIPANTS.map(p => {
+          const entry = appState.logs[week]?.[p.id] || { weight: '', missed: false };
+          const val = entry.weight !== null && entry.weight !== undefined ? entry.weight : '';
+          return `
+            <td class="px-3 py-3">
+              <div class="flex items-center gap-2">
+                <input type="number" step="0.1" min="40" max="250"
+                  placeholder="kg"
+                  data-log-week="${week}"
+                  data-log-player="${p.id}"
+                  value="${val}"
+                  ${entry.missed ? 'disabled' : ''}
+                  class="w-24 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+                <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer select-none" title="Nicht gewogen (+25 € in den Straf-Pot)">
+                  <input type="checkbox"
+                    data-missed-week="${week}"
+                    data-missed-player="${p.id}"
+                    ${entry.missed ? 'checked' : ''}
+                    class="h-4 w-4 rounded border-slate-400 bg-white text-rose-600 focus:ring-0 dark:border-slate-600 dark:bg-slate-800" />
+                  <span>n.gew.</span>
+                </label>
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="${isFinal ? 'bg-emerald-500/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+            <td class="px-4 py-3 font-bold ${isFinal ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-slate-100'}">
+              ${isFinal ? '🏁 Finale (Wo. 22)' : `Woche ${week}`}
+            </td>
+            <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${formatDateDE(d)}</td>
+            <td class="px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">−${expectedPct} %</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFinanceAndPot() {
+      const penalties = calculateMilestonePenalties();
+      const latestWeights = {};
+      PARTICIPANTS.forEach(p => {
+        latestWeights[p.id] = getLatestEntry(p.id).latestWeight;
+      });
+
+      const hasFinalEntry = PARTICIPANTS.some(p => {
+        const entry = appState.logs[22]?.[p.id];
+        return entry && !entry.missed && entry.weight !== null && entry.weight !== '' && !isNaN(Number(entry.weight));
+      });
+
+      const trendWeights = computeTrendWeights();
+      const trendDist = computePrizeDistribution(
+        trendWeights,
+        penalties.perPlayer,
+        !!appState.settings.capIncludesPenalties
+      );
+
+      const activeDist = hasFinalEntry
+        ? computePrizeDistribution(latestWeights, penalties.perPlayer, !!appState.settings.capIncludesPenalties)
+        : trendDist;
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('kpiPotTotal', formatEuro(penalties.totalPot));
+      setTxt('kpiPrizePool', formatEuro(activeDist.totalPrizeVolume));
+      setTxt('kpiTotalVolume', formatEuro(penalties.totalPot + activeDist.totalPrizeVolume));
+      setTxt(
+        'kpiPrizeSubtitle',
+        hasFinalEntry
+          ? 'Finale Ausgleichszahlungen an Spieler unter Ziel'
+          : 'Trend-Hochrechnung (Wo. 22) an Spieler unter Ziel'
+      );
+
+      const goalBanner = document.getElementById('allGoalBanner');
+      if (goalBanner) {
+        goalBanner.classList.toggle('hidden', !activeDist.allReachedGoal);
+      }
+
+      const trendBanner = document.getElementById('trendModeBanner');
+      if (trendBanner) {
+        trendBanner.classList.toggle('hidden', hasFinalEntry);
+      }
+
+      const thCur = document.getElementById('thCurrentWeight');
+      if (thCur) {
+        thCur.textContent = hasFinalEntry ? 'Finale (Wo. 22)' : 'Trend Wo. 22 (Ist)';
+      }
+
+      const tbody = document.getElementById('settlementTableBody');
+      if (tbody) {
+        tbody.innerHTML = activeDist.rows.map(r => {
+          const net = r.totalNetResult;
+          const badgeClass = net > 0
+            ? 'bg-emerald-500/15 text-emerald-800 border-emerald-600/30 dark:text-emerald-300 dark:border-emerald-500/30'
+            : (net < 0 ? 'bg-rose-500/15 text-rose-800 border-rose-600/30 dark:text-rose-300 dark:border-rose-500/30' : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700');
+
+          const weightCell = hasFinalEntry
+            ? `<span class="font-semibold text-slate-900 dark:text-white">${formatKg(r.evalW)}</span>`
+            : `<div class="font-semibold text-sky-700 dark:text-sky-300">${formatKg(r.evalW)}</div>
+               <div class="text-xs text-slate-500 dark:text-slate-400">Ist: ${formatKg(latestWeights[r.id])}</div>`;
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3.5 font-bold text-slate-900 dark:text-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="h-3 w-3 rounded-full" style="background:${r.color}"></span>
+                  <span>${r.name}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3.5">
+                <span class="inline-flex items-center rounded-lg border ${badgeClass} px-3 py-1 text-sm font-extrabold">
+                  ${formatSignedEuro(net)}
+                </span>
+              </td>
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300">${formatKg(r.startW)}</td>
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300">${formatKg(r.targetW)}</td>
+              <td class="px-4 py-3.5">${weightCell}</td>
+              <td class="px-4 py-3.5 font-bold ${r.deltaKg <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}">${formatKg(r.deltaKg, true)}</td>
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300">${r.fairFactor.toFixed(2).replace('.', ',')}×</td>
+              <td class="px-4 py-3.5 font-semibold ${r.netPrize >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${formatSignedEuro(r.netPrize)}</td>
+              <td class="px-4 py-3.5 font-medium text-amber-700 dark:text-amber-300">${r.penalty > 0 ? `−${formatEuro(r.penalty)}` : '0 €'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const transferList = document.getElementById('transferList');
+      if (transferList) {
+        if (activeDist.transfers.length === 0) {
+          transferList.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">Aktuell sind keine direkten Ausgleichszahlungen zwischen den Spielern fällig.</div>`;
+        } else {
+          transferList.innerHTML = activeDist.transfers.map(t => `
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-950/70">
+              <div class="flex items-center gap-2.5">
+                <span class="font-bold text-rose-700 dark:text-rose-300">${t.from.name}</span>
+                <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                <span class="font-bold text-emerald-700 dark:text-emerald-300">${t.to.name}</span>
+              </div>
+              <span class="rounded-lg bg-slate-100 px-3 py-1 font-extrabold text-slate-900 dark:bg-slate-800 dark:text-white">${formatEuro(t.amount)}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      const potList = document.getElementById('potBreakdownList');
+      if (potList) {
+        const activeRounds = penalties.roundDetails.filter(r => r.missedNames.length > 0 || r.lanternWinner);
+        if (activeRounds.length === 0) {
+          potList.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">Bisher noch keine Strafen im Pot.</div>`;
+        } else {
+          const lanternFee = Number(appState.settings.lanternPenaltyRate) ?? 50;
+          const missedFee = Number(appState.settings.penaltyRate) ?? 25;
+          potList.innerHTML = activeRounds.map(r => {
+            const parts = [];
+            if (r.lanternWinner) {
+              const gapStr = r.lanternWinner.pctGap.toFixed(1).replace('.', ',');
+              parts.push(`🏮 Letzter Platz (${gapStr} %-Pkt. hinter Soll): <strong class="text-amber-700 dark:text-amber-300">${r.lanternWinner.name}</strong> (+${formatEuro(lanternFee)})`);
+            }
+            if (r.missedNames.length > 0) {
+              parts.push(`⏰ Nicht gewogen: <strong class="text-rose-700 dark:text-rose-300">${r.missedNames.join(', ')}</strong> (+${formatEuro(missedFee)})`);
+            }
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm dark:border-slate-800 dark:bg-slate-950/70">
+                <span class="shrink-0 font-bold text-slate-800 dark:text-slate-200">Woche ${r.week}</span>
+                <span class="text-right text-slate-600 dark:text-slate-300">${parts.join(' · ')}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const trendBody = document.getElementById('trendTableBody');
+      if (trendBody) {
+        trendBody.innerHTML = trendDist.rows.map(r => {
+          const net = r.totalNetResult;
+          const colorCls = net > 0 ? 'text-emerald-700 dark:text-emerald-400' : (net < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300');
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">${r.name}</td>
+              <td class="px-4 py-3 font-extrabold ${colorCls}">${formatSignedEuro(net)}</td>
+              <td class="px-4 py-3 text-slate-700 dark:text-slate-300">${formatKg(r.evalW)}</td>
+              <td class="px-4 py-3 font-bold ${r.deltaKg <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}">${formatKg(r.deltaKg, true)}</td>
+              <td class="px-4 py-3 text-slate-700 dark:text-slate-300">${formatSignedEuro(r.netPrize)}</td>
+              <td class="px-4 py-3 text-amber-700 dark:text-amber-300">${r.penalty > 0 ? `−${formatEuro(r.penalty)}` : '0 €'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 4. DIAGRAMME (CHART.JS)
+    // =========================================================================
+    function renderSingleChart(canvasId, mode) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#e2e8f0' : '#1e293b';
+      const tickColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(203, 213, 225, 0.7)';
+
+      const { factors } = getFairnessMetrics();
+      const targetPct = Number(appState.settings.targetPct) || 12.5;
+      const labels = ALL_TIMELINE_WEEKS.map(w => (w === 0 ? 'Start' : w === 22 ? 'Finale (22)' : `Wo. ${w}`));
+
+      const datasets = PARTICIPANTS.map(p => {
+        const startW = Number(appState.startWeights[p.id]) || 100;
+        const factor = factors[p.id] || 1;
+
+        const data = ALL_TIMELINE_WEEKS.map(w => {
+          if (w === 0) {
+            return mode === 'weight' ? Number(startW.toFixed(1)) : 0;
+          }
+          const entry = appState.logs[w]?.[p.id];
+          if (!entry || entry.missed || entry.weight === null || entry.weight === '' || isNaN(Number(entry.weight))) {
+            return null;
+          }
+          const curW = Number(entry.weight);
+          const realLoss = startW - curW;
+          if (mode === 'pct') return Number(((realLoss / startW) * 100).toFixed(2));
+          if (mode === 'fairKg') return Number((realLoss * factor).toFixed(2));
+          if (mode === 'realKg') return Number(realLoss.toFixed(2));
+          return Number(curW.toFixed(1));
+        });
+
+        return {
+          label: p.name,
+          data,
+          borderColor: p.color,
+          backgroundColor: p.color,
+          borderWidth: 3,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          spanGaps: true,
+          tension: 0.25,
+        };
+      });
+
+      if (mode === 'pct') {
+        datasets.push({
+          label: `Soll-Linie (${targetPct.toFixed(1).replace('.', ',')} %)`,
+          data: ALL_TIMELINE_WEEKS.map(w => Number(((targetPct * w) / 22).toFixed(2))),
+          borderColor: isDark ? '#94a3b8' : '#64748b',
+          borderDash: [6, 6],
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0,
+        });
+      }
+
+      if (chartInstances[canvasId]) {
+        chartInstances[canvasId].destroy();
+      }
+
+      chartInstances[canvasId] = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: textColor, font: { family: 'Inter', size: 13, weight: '600' } },
+            },
+            tooltip: {
+              backgroundColor: isDark ? '#0f172a' : '#ffffff',
+              titleColor: isDark ? '#f8fafc' : '#0f172a',
+              bodyColor: isDark ? '#cbd5e1' : '#334155',
+              borderColor: isDark ? '#334155' : '#cbd5e1',
+              borderWidth: 1,
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, font: { size: 12, weight: '500' } },
+              grid: { color: gridColor },
+            },
+            y: {
+              ticks: {
+                color: tickColor,
+                font: { size: 12, weight: '500' },
+                callback: val => (mode === 'pct' ? `${val} %` : `${val} kg`),
+              },
+              grid: { color: gridColor },
+            },
+          },
+        },
+      });
+    }
+
+    function renderAllCharts() {
+      renderSingleChart('chartPct', 'pct');
+      renderSingleChart('chartFairKg', 'fairKg');
+      renderSingleChart('chartRealKg', 'realKg');
+      renderSingleChart('chartWeight', 'weight');
+    }
+
+    function renderAll() {
+      renderSettings();
+      renderParticipantCards();
+      renderLogTable();
+      renderFinanceAndPot();
+      renderAllCharts();
+    }
+
+    // =========================================================================
+    // 5. SZENARIEN & EVENT-LISTENER
+    // =========================================================================
+    function loadCleanStart() {
+      const existingProfiles = appState.profiles || createDefaultState().profiles;
+      appState = createDefaultState();
+      appState.profiles = existingProfiles;
+      saveState();
+      renderAll();
+      showToast('Echtstart-Ansicht (leeres Logbuch ab 15.12.2026) geladen!', 'success');
+    }
+
+    function loadTestcase1() {
+      appState.startWeights = {
+        christopher: 115.0,
+        michael: 118.0,
+        rudi: 130.0,
+        till: 87.0,
+        tom: 94.0,
+      };
+      appState.settings.startDate = '2026-12-15';
+      appState.settings.targetPct = 12.5;
+      appState.logs = createTestcase1Logs();
+      saveState();
+      renderAll();
+      showToast('Testcase 1: Alle 22 Wochen (Finale) geladen!', 'success');
+    }
+
+    function loadTestcase2() {
+      appState.startWeights = {
+        christopher: 115.0,
+        michael: 118.0,
+        rudi: 130.0,
+        till: 87.0,
+        tom: 94.0,
+      };
+      appState.settings.startDate = '2026-12-15';
+      appState.settings.targetPct = 12.5;
+      appState.settings.frozen = true;
+      appState.logs = createTestcase2Logs();
+      saveState();
+      renderAll();
+      showToast('Testcase 2: Stand 10. Woche (bis Check Wo. 9 eingetragen) geladen!', 'success');
+    }
+
+    function loadTestcase3() {
+      appState.startWeights = {
+        christopher: 115.0,
+        michael: 118.0,
+        rudi: 130.0,
+        till: 87.0,
+        tom: 94.0,
+      };
+      appState.settings.startDate = '2026-12-15';
+      appState.settings.targetPct = 12.5;
+      appState.settings.frozen = true;
+      appState.logs = createTestcase3Logs();
+      saveState();
+      renderAll();
+      showToast('Testcase 3: Stand 16. Woche (3 Tiefs & Straf-Pot) geladen!', 'success');
+    }
+
+    function bindEvents() {
+      const bindSettingInput = (id, key, isNumber = true) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', e => {
+          appState.settings[key] = isNumber ? Number(e.target.value) : e.target.value;
+          saveState();
+          renderAll();
+        });
+      };
+
+      bindSettingInput('startDateInput', 'startDate', false);
+      bindSettingInput('targetPctInput', 'targetPct', true);
+      bindSettingInput('maxStakeInput', 'maxStake', true);
+      bindSettingInput('bonusRateInput', 'bonusPerFairKg', true);
+      bindSettingInput('penaltyRateInput', 'penaltyRate', true);
+      bindSettingInput('lanternPenaltyInput', 'lanternPenaltyRate', true);
+
+      document.getElementById('capIncludesPenaltiesInput')?.addEventListener('change', e => {
+        appState.settings.capIncludesPenalties = !!e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('toggleFreezeBtn')?.addEventListener('click', () => {
+        appState.settings.frozen = !appState.settings.frozen;
+        saveState();
+        renderAll();
+        showToast(
+          appState.settings.frozen
+            ? 'Starttermin bestätigt & Ziele eingefroren!'
+            : 'Ziele zum Bearbeiten entsperrt.',
+          appState.settings.frozen ? 'success' : 'info'
+        );
+      });
+
+      const cardsEl = document.getElementById('participantCards');
+      if (cardsEl) {
+        cardsEl.addEventListener('change', e => {
+          const startId = e.target?.dataset?.startPlayer;
+          if (startId) {
+            const val = Number(e.target.value);
+            if (val >= 40 && val <= 250) {
+              appState.startWeights[startId] = val;
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const nickId = e.target?.dataset?.nicknamePlayer;
+          if (nickId) {
+            if (!appState.profiles) appState.profiles = {};
+            if (!appState.profiles[nickId]) appState.profiles[nickId] = { nickname: '', avatar: '' };
+            appState.profiles[nickId].nickname = e.target.value.trim();
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const avatarId = e.target?.dataset?.avatarPlayer;
+          if (avatarId && e.target.files?.[0]) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = ev => {
+              const img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const size = 160;
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                if (!appState.profiles) appState.profiles = {};
+                if (!appState.profiles[avatarId]) appState.profiles[avatarId] = { nickname: '', avatar: '' };
+                appState.profiles[avatarId].avatar = canvas.toDataURL('image/jpeg', 0.8);
+                saveState();
+                renderAll();
+                showToast('Profilbild aktualisiert!', 'success');
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+
+      const logBody = document.getElementById('logTableBody');
+      if (logBody) {
+        logBody.addEventListener('change', e => {
+          const week = e.target?.dataset?.logWeek || e.target?.dataset?.missedWeek;
+          const player = e.target?.dataset?.logPlayer || e.target?.dataset?.missedPlayer;
+          if (!week || !player) return;
+
+          if (!appState.logs[week]) appState.logs[week] = {};
+          if (!appState.logs[week][player]) appState.logs[week][player] = { weight: '', missed: false };
+
+          if (e.target.dataset.logWeek) {
+            const rawVal = e.target.value.trim();
+            if (rawVal === '') {
+              appState.logs[week][player].weight = '';
+            } else {
+              const numVal = Number(rawVal);
+              if (!isNaN(numVal) && numVal >= 40 && numVal <= 250) {
+                appState.logs[week][player].weight = Number(numVal.toFixed(1));
+              } else {
+                showToast('Bitte ein realistisches Gewicht zwischen 40 und 250 kg eingeben.', 'warn');
+                renderLogTable();
+                return;
+              }
+            }
+          } else if (e.target.dataset.missedWeek) {
+            appState.logs[week][player].missed = e.target.checked;
+            if (e.target.checked) {
+              appState.logs[week][player].weight = '';
+            }
+          }
+
+          saveState();
+          renderAll();
+        });
+      }
+
       document.getElementById('btnCleanStart')?.addEventListener('click', loadCleanStart);
       document.getElementById('btnTestcase1')?.addEventListener('click', loadTestcase1);
       document.getElementById('btnTestcase2')?.addEventListener('click', loadTestcase2);
       document.getElementById('btnTestcase3')?.addEventListener('click', loadTestcase3);
-// ... existing code ... -->
+
+      const applyThemeUI = isDark => {
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+        if (icon && label) {
+          if (isDark) {
+            icon.className = 'fa-solid fa-sun text-amber-500';
+            label.textContent = 'Hell-Modus';
+          } else {
+            icon.className = 'fa-solid fa-moon text-slate-700';
+            label.textContent = 'Dunkel-Modus';
+          }
+        }
+      };
+
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+          applyThemeUI(false);
+        } else {
+          applyThemeUI(document.documentElement.classList.contains('dark'));
+        }
+      } catch (e) {}
+
+      document.getElementById('btnToggleTheme')?.addEventListener('click', () => {
+        const htmlEl = document.documentElement;
+        const isDark = htmlEl.classList.toggle('dark');
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+        applyThemeUI(isDark);
+        renderAllCharts();
+      });
+
+      document.getElementById('btnShareLink')?.addEventListener('click', () => {
+        try {
+          const sharePayload = {
+            settings: appState.settings,
+            startWeights: appState.startWeights,
+            profiles: Object.fromEntries(
+              PARTICIPANTS.map(p => [p.id, { nickname: appState.profiles?.[p.id]?.nickname || p.defaultNick, avatar: '' }])
+            ),
+            logs: appState.logs,
+          };
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(sharePayload))));
+          const shareUrl = `${window.location.origin}${window.location.pathname}#data=${encoded}`;
+          window.history.replaceState(null, '', `#data=${encoded}`);
+
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+
+          showToast('Teilbarer Link in die Zwischenablage kopiert!', 'success');
+        } catch (e) {
+          showToast('Link konnte nicht erzeugt werden – bitte JSON-Export nutzen.', 'warn');
+        }
+      });
+
+      document.getElementById('btnExportJson')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `speck-weg-cup_${appState.settings.startDate || 'backup'}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup als JSON-Datei heruntergeladen.', 'success');
+      });
+
+      document.getElementById('importFileInput')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (imported && imported.settings && imported.startWeights) {
+              appState = imported;
+              saveState();
+              renderAll();
+              showToast('Daten erfolgreich importiert!', 'success');
+            } else {
+              showToast('Ungültige JSON-Datei.', 'warn');
+            }
+          } catch (err) {
+            showToast('Fehler beim Lesen der Datei.', 'warn');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnResetAll')?.addEventListener('click', () => {
+        window.history.replaceState(null, '', window.location.pathname);
+        appState = createDefaultState();
+        saveState();
+        renderAll();
+        showToast('Auf Beta-Standardwerte (15.12.2026, leeres Logbuch) zurückgesetzt.', 'info');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
